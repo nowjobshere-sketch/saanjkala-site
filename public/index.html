@@ -783,6 +783,58 @@
       </aside>
 
       <div class="sk-right">
+        <!-- Inline Expandable Create Review Card (no modal clipping!) -->
+        <div id="sk-review-modal" class="sk-card sk-hidden" style="border-color:#C85A32;border-width:1.5px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid #F2EAE0;">
+            <h3 class="sk-serif" style="margin:0;font-size:26px;font-weight:600;">Create Review</h3>
+            <button id="sk-close-modal" type="button" aria-label="Close" style="border:none;background:none;font-size:22px;cursor:pointer;color:#1B2838;line-height:1;">&times;</button>
+          </div>
+          <form id="sk-review-form" style="margin-top:16px;display:flex;flex-direction:column;gap:14px;" novalidate>
+            <div>
+              <label for="sk-prod-select" class="sk-label">Product *</label>
+              <select id="sk-prod-select" class="sk-select" required>
+                <option value="">Select the Saanjkala product…</option>
+              </select>
+            </div>
+            <div>
+              <span class="sk-label">Overall rating *</span>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div id="sk-star-picker" class="sk-stars"></div>
+                <span id="sk-rating-text" style="font-size:12px;color:#C85A32;font-weight:600;">Select stars</span>
+              </div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="sk-label">Add a photo (up to 4)</span>
+                <span id="sk-photo-hint" class="sk-muted" style="margin:0;">0 / 4 selected</span>
+              </div>
+              <div id="sk-dropzone" class="sk-dropzone">
+                <input id="sk-photo-input" type="file" accept="image/*" multiple class="sk-hidden" />
+                <p style="margin:0;font-size:13px;font-weight:500;">Click or drag feedback photos here</p>
+                <p class="sk-muted">JPG, PNG, or WebP</p>
+              </div>
+              <div id="sk-previews" class="sk-previews sk-hidden"></div>
+            </div>
+            <div>
+              <label for="sk-title" class="sk-label">Add a headline *</label>
+              <input id="sk-title" type="text" maxlength="90" class="sk-input" placeholder="What's most important to know?" required />
+            </div>
+            <div>
+              <label for="sk-body" class="sk-label">Add a written review *</label>
+              <textarea id="sk-body" rows="3" maxlength="600" class="sk-textarea" placeholder="What did you like? How did you use or gift this piece?" required></textarea>
+            </div>
+            <div>
+              <label for="sk-name" class="sk-label">Your public name *</label>
+              <input id="sk-name" type="text" maxlength="60" class="sk-input" placeholder="e.g., Sneha Deshmukh" required />
+            </div>
+            <p id="sk-error" class="sk-hidden" style="margin:0;font-size:12px;color:#B91C1C;background:#FEF2F2;border:1px solid #FECACA;padding:8px 12px;border-radius:8px;"></p>
+            <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:6px;border-top:1px solid #F2EAE0;">
+              <button id="sk-cancel-modal" type="button" class="sk-btn-secondary">Cancel</button>
+              <button id="sk-submit-btn" type="button" class="sk-btn-primary" style="width:auto;padding:10px 26px;">Submit Review</button>
+            </div>
+          </form>
+        </div>
+
         <div id="sk-img-box" class="sk-card sk-hidden">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
             <h3 style="margin:0;font-size:16px;font-weight:600;">Reviews with images</h3>
@@ -2337,60 +2389,7 @@
     loadFromServer();
   </script>
 
-  <!-- Customer Reviews Modals & Script -->
-  <div id="sk-review-modal" class="sk-modal sk-hidden" role="dialog" aria-modal="true">
-    <form id="sk-review-form" class="sk-modal-box" novalidate>
-      <div class="sk-modal-head">
-        <h3 class="sk-serif" style="margin:0;font-size:26px;font-weight:600;">Create Review</h3>
-        <button id="sk-close-modal" type="button" aria-label="Close" style="border:none;background:none;font-size:22px;cursor:pointer;color:#1B2838;">&times;</button>
-      </div>
-      <div class="sk-modal-body">
-        <div>
-          <label for="sk-prod-select" class="sk-label">Product *</label>
-          <select id="sk-prod-select" class="sk-select" required>
-            <option value="">Select the Saanjkala product…</option>
-          </select>
-        </div>
-        <div>
-          <span class="sk-label">Overall rating *</span>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <div id="sk-star-picker" class="sk-stars"></div>
-            <span id="sk-rating-text" style="font-size:12px;color:#C85A32;font-weight:600;">Select stars</span>
-          </div>
-        </div>
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="sk-label">Add a photo (up to 4)</span>
-            <span id="sk-photo-hint" class="sk-muted" style="margin:0;">0 / 4 selected</span>
-          </div>
-          <div id="sk-dropzone" class="sk-dropzone">
-            <input id="sk-photo-input" type="file" accept="image/*" multiple class="sk-hidden" />
-            <p style="margin:0;font-size:13px;font-weight:500;">Click or drag feedback photos here</p>
-            <p class="sk-muted">JPG, PNG, or WebP</p>
-          </div>
-          <div id="sk-previews" class="sk-previews sk-hidden"></div>
-        </div>
-        <div>
-          <label for="sk-title" class="sk-label">Add a headline *</label>
-          <input id="sk-title" type="text" maxlength="90" class="sk-input" placeholder="What's most important to know?" required />
-        </div>
-        <div>
-          <label for="sk-body" class="sk-label">Add a written review *</label>
-          <textarea id="sk-body" rows="3" maxlength="600" class="sk-textarea" placeholder="What did you like? How did you use or gift this piece?" required></textarea>
-        </div>
-        <div>
-          <label for="sk-name" class="sk-label">Your public name *</label>
-          <input id="sk-name" type="text" maxlength="60" class="sk-input" placeholder="e.g., Sneha Deshmukh" required />
-        </div>
-        <p id="sk-error" class="sk-hidden" style="margin:0;font-size:12px;color:#B91C1C;background:#FEF2F2;border:1px solid #FECACA;padding:8px 12px;border-radius:8px;"></p>
-      </div>
-      <div class="sk-modal-foot">
-        <button id="sk-cancel-modal" type="button" class="sk-btn-secondary">Cancel</button>
-        <button id="sk-submit-btn" type="button" class="sk-btn-primary" style="width:auto;padding:10px 24px;">Submit Review</button>
-      </div>
-    </form>
-  </div>
-
+  <!-- Customer Reviews Lightbox & Script -->
   <div id="sk-lightbox" class="sk-modal sk-hidden" role="dialog" aria-modal="true">
     <div class="sk-lightbox-box">
       <div class="sk-lightbox-media">
@@ -2479,21 +2478,37 @@
     const byId = (id) => PRODUCTS.find((p) => p.id === id);
     const fmtDate = (ts) => new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 
-    function renderPicker() {
-      const active = state.hover || state.rating;
+    function initStarPicker() {
       const el = $('sk-star-picker');
       el.innerHTML = '';
       for (let i = 1; i <= 5; i++) {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'sk-star-pick-btn';
-        b.innerHTML = starSvg(i <= active, 26);
-        b.onmouseenter = () => { state.hover = i; renderPicker(); };
-        b.onmouseleave = () => { state.hover = 0; renderPicker(); };
-        b.onclick = () => { state.rating = i; renderPicker(); };
+        b.dataset.val = String(i);
+        b.setAttribute('aria-label', `${i} star${i > 1 ? 's' : ''}`);
+        b.innerHTML = starSvg(false, 26);
+        b.addEventListener('mouseenter', () => { state.hover = i; renderPicker(); });
+        b.addEventListener('click', () => { state.rating = i; state.hover = 0; renderPicker(); });
         el.appendChild(b);
       }
-      $('sk-rating-text').textContent = active ? LABELS[active] : 'Select stars';
+      el.addEventListener('mouseleave', () => { state.hover = 0; renderPicker(); });
+    }
+
+    function renderPicker() {
+      const active = state.hover || state.rating;
+      const btns = $('sk-star-picker').querySelectorAll('button');
+      btns.forEach((b, idx) => {
+        const on = (idx + 1) <= active;
+        const svg = b.querySelector('svg');
+        if (svg) {
+          svg.setAttribute('fill', on ? 'currentColor' : 'none');
+          svg.setAttribute('class', on ? 'sk-star-on' : 'sk-star-off');
+        }
+      });
+      $('sk-rating-text').textContent = state.rating
+        ? LABELS[state.rating]
+        : (state.hover ? LABELS[state.hover] + ' (click to select)' : 'Click a star');
     }
 
     function compress(file) {
@@ -2651,13 +2666,13 @@
       if (state.scope !== 'all') $('sk-prod-select').value = state.scope;
       $('sk-error').classList.add('sk-hidden');
       $('sk-review-modal').classList.remove('sk-hidden');
+      $('sk-review-modal').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     };
     const closeModal = () => $('sk-review-modal').classList.add('sk-hidden');
 
     $('sk-open-modal').onclick = openModal;
     $('sk-close-modal').onclick = closeModal;
     $('sk-cancel-modal').onclick = closeModal;
-    $('sk-review-modal').onclick = (e) => { if (e.target === $('sk-review-modal')) closeModal(); };
     $('sk-lb-close').onclick = () => $('sk-lightbox').classList.add('sk-hidden');
     $('sk-lightbox').onclick = (e) => { if (e.target === $('sk-lightbox')) $('sk-lightbox').classList.add('sk-hidden'); };
 
@@ -2694,8 +2709,14 @@
       const title = $('sk-title').value.trim();
       const body = $('sk-body').value.trim();
       const name = $('sk-name').value.trim();
-      if (!pid || state.rating < 1 || !title || !body || !name) {
-        err.textContent = 'Please select a product, star rating, headline, review text, and your name.';
+      const missing = [];
+      if (!pid) missing.push('a product');
+      if (state.rating < 1) missing.push('a star rating (click a star)');
+      if (!title) missing.push('a headline');
+      if (!body) missing.push('your written review');
+      if (!name) missing.push('your public name');
+      if (missing.length) {
+        err.textContent = 'Please add ' + missing.join(', ') + '.';
         err.classList.remove('sk-hidden');
         err.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         return;
@@ -2747,6 +2768,7 @@
     });
 
     populateSelects();
+    initStarPicker();
     state.reviews = loadReviews();
     renderPicker();
     renderAll();
