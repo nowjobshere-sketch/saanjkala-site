@@ -100,6 +100,7 @@
       <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-indigo-deep/80">
         <a href="#collection" class="hover:text-terracotta transition-colors">Collection</a>
         <a href="#craft" class="hover:text-terracotta transition-colors">Our Craft</a>
+        <a href="#reviews" class="hover:text-terracotta transition-colors">Reviews</a>
         <a href="#custom-order" class="hover:text-terracotta transition-colors">Custom Orders</a>
       </nav>
 
@@ -142,6 +143,7 @@
     <div id="mobileMenu" class="hidden md:hidden border-t border-sand bg-cream px-4 py-3 space-y-2 text-sm font-medium">
       <a href="#collection" class="block py-2 text-indigo-deep hover:text-terracotta mobile-nav-link">Collection</a>
       <a href="#craft" class="block py-2 text-indigo-deep hover:text-terracotta mobile-nav-link">Our Craft</a>
+      <a href="#reviews" class="block py-2 text-indigo-deep hover:text-terracotta mobile-nav-link">Reviews</a>
       <a href="#custom-order" class="block py-2 text-indigo-deep hover:text-terracotta mobile-nav-link">Custom Orders</a>
     </div>
   </header>
@@ -393,6 +395,397 @@
   </section>
 
   <!-- Custom Order & Bulk Gifting Section -->
+
+  <!-- Customer Reviews Section (Amazon-style) -->
+  <style>
+    .sk-reviews-wrap {
+      max-width: 1152px;
+      margin: 0 auto;
+      padding: 56px 20px;
+      color: #1B2838;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      box-sizing: border-box;
+    }
+    .sk-reviews-wrap *, .sk-modal *, .sk-toast { box-sizing: border-box; }
+    .sk-serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .sk-rev-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #E4D8C8;
+    }
+    .sk-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #C85A32;
+      font-weight: 600;
+      margin: 0 0 6px;
+    }
+    .sk-heading {
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.15;
+      color: #1B2838;
+    }
+    .sk-heading em { color: #C85A32; font-style: italic; }
+    .sk-scope-box { min-width: 240px; flex: 0 1 280px; }
+    .sk-label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      color: rgba(27,40,56,0.7);
+      margin-bottom: 6px;
+    }
+    .sk-input, .sk-select, .sk-textarea {
+      width: 100%;
+      border: 1px solid #E4D8C8;
+      background: #FFFFFF;
+      color: #1B2838;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .sk-input:focus, .sk-select:focus, .sk-textarea:focus {
+      border-color: #C85A32;
+      box-shadow: 0 0 0 3px rgba(200,90,50,0.12);
+    }
+    .sk-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+      padding-top: 28px;
+      align-items: start;
+    }
+    @media (min-width: 900px) {
+      .sk-grid { grid-template-columns: 320px minmax(0, 1fr); }
+      .sk-aside { position: sticky; top: 88px; }
+    }
+    .sk-card {
+      background: #FFFFFF;
+      border: 1px solid #E4D8C8;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(27,40,56,0.04);
+    }
+    .sk-aside { display: flex; flex-direction: column; gap: 20px; }
+    .sk-stars-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    .sk-stars { display: inline-flex; align-items: center; gap: 2px; }
+    .sk-star-on { color: #D97706; }
+    .sk-star-off { color: #E4D8C8; }
+    .sk-muted { font-size: 12px; color: rgba(27,40,56,0.6); margin: 4px 0 0; }
+    .sk-bars { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .sk-bar-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: none;
+      padding: 2px 0;
+      cursor: pointer;
+      font-size: 12px;
+      color: #1B2838;
+      font-family: inherit;
+      text-align: left;
+    }
+    .sk-bar-btn:hover .sk-bar-lbl, .sk-bar-btn.active .sk-bar-lbl {
+      color: #C85A32;
+      text-decoration: underline;
+      font-weight: 600;
+    }
+    .sk-bar-lbl { width: 44px; flex-shrink: 0; }
+    .sk-bar-track {
+      flex: 1;
+      height: 14px;
+      background: #F2EAE0;
+      border: 1px solid #E4D8C8;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .sk-bar-fill { height: 100%; background: #D97706; transition: width 0.25s ease; }
+    .sk-bar-pct { width: 34px; text-align: right; color: rgba(27,40,56,0.7); }
+    .sk-btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      background: #C85A32;
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 11px 18px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s ease;
+    }
+    .sk-btn-primary:hover { background: #A84824; }
+    .sk-btn-secondary {
+      border: 1px solid #E4D8C8;
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: #1B2838;
+      font-weight: 500;
+      font-size: 13px;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .sk-btn-secondary:hover { border-color: #C85A32; color: #C85A32; }
+    .sk-right { display: flex; flex-direction: column; gap: 20px; }
+    .sk-strip-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+    .sk-thumb-btn {
+      width: 88px;
+      height: 88px;
+      flex-shrink: 0;
+      padding: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #E4D8C8;
+      cursor: pointer;
+      background: #F2EAE0;
+    }
+    .sk-thumb-btn:hover { border-color: #C85A32; }
+    .sk-thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sk-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .sk-feed { display: flex; flex-direction: column; gap: 16px; }
+    .sk-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #F2EAE0;
+      color: #1B2838;
+      font-weight: 600;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sk-review-photos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .sk-helpful-bar {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #F2EAE0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .sk-helpful-btn {
+      border: 1px solid #E4D8C8;
+      background: #FAF6F0;
+      color: #1B2838;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .sk-helpful-btn.voted {
+      background: rgba(200,90,50,0.1);
+      border-color: #C85A32;
+      color: #C85A32;
+    }
+    .sk-del-btn {
+      border: none;
+      background: transparent;
+      color: rgba(27,40,56,0.45);
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .sk-del-btn:hover { color: #DC2626; }
+    .sk-hidden { display: none !important; }
+    .sk-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(27,40,56,0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .sk-modal-box {
+      background: #FFFFFF;
+      border: 1px solid #E4D8C8;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      color: #1B2838;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .sk-dropzone {
+      border: 2px dashed #E4D8C8;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      background: #FAF6F0;
+      cursor: pointer;
+    }
+    .sk-dropzone.active { border-color: #C85A32; background: #FFF7F3; }
+    .sk-previews {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .sk-prev-item {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #E4D8C8;
+    }
+    .sk-prev-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sk-prev-rm {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(27,40,56,0.85);
+      color: #FFF;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .sk-star-pick-btn {
+      border: none;
+      background: transparent;
+      padding: 2px;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .sk-star-pick-btn:hover { transform: scale(1.15); }
+    .sk-lightbox-box {
+      background: #FFFFFF;
+      border-radius: 18px;
+      max-width: 860px;
+      width: 100%;
+      max-height: 88vh;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 720px) {
+      .sk-lightbox-box { grid-template-columns: 1.3fr 1fr; }
+    }
+    .sk-lightbox-media {
+      background: #1B2838;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .sk-lightbox-media img {
+      max-height: 65vh;
+      max-width: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+    .sk-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 10000;
+      background: #1B2838;
+      color: #FAF6F0;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+  </style>
+
+  <section id="reviews" class="sk-reviews-wrap">
+    <div class="sk-rev-top">
+      <div>
+        <p class="sk-eyebrow">Customer Reviews</p>
+        <h2 class="sk-heading sk-serif">Ratings &amp; feedback <em>for every creation</em></h2>
+      </div>
+      <div class="sk-scope-box">
+        <label for="sk-scope-product" class="sk-label">Viewing Reviews For</label>
+        <select id="sk-scope-product" class="sk-select">
+          <option value="all">All 21 Saanjkala Creations</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sk-grid">
+      <aside class="sk-aside">
+        <div class="sk-card">
+          <h3 class="sk-serif" style="margin:0;font-size:24px;font-weight:600;">Customer reviews</h3>
+          <div class="sk-stars-row">
+            <div id="sk-avg-stars" class="sk-stars"></div>
+            <strong id="sk-avg-label" style="font-size:15px;">0.0 out of 5</strong>
+          </div>
+          <p id="sk-total-count" class="sk-muted">0 customer ratings</p>
+          <div id="sk-rating-bars" class="sk-bars"></div>
+          <div id="sk-star-pill" class="sk-hidden" style="margin-top:12px;padding-top:10px;border-top:1px solid #F2EAE0;display:flex;justify-content:space-between;font-size:12px;">
+            <span id="sk-star-pill-text" style="color:#C85A32;font-weight:600;"></span>
+            <button id="sk-clear-star" type="button" style="border:none;background:none;color:#1B2838;text-decoration:underline;cursor:pointer;font-size:12px;">Clear filter</button>
+          </div>
+        </div>
+
+        <div class="sk-card">
+          <h4 style="margin:0;font-size:16px;font-weight:600;">Review this product</h4>
+          <p class="sk-muted" style="font-size:13px;margin-top:6px;">Share your thoughts and photos with other Saanjkala customers.</p>
+          <button id="sk-open-modal" type="button" class="sk-btn-primary" style="margin-top:14px;">Write a customer review</button>
+        </div>
+      </aside>
+
+      <div class="sk-right">
+        <div id="sk-img-box" class="sk-card sk-hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h3 style="margin:0;font-size:16px;font-weight:600;">Reviews with images</h3>
+            <span id="sk-img-count" class="sk-muted" style="margin:0;">0 photos</span>
+          </div>
+          <div id="sk-img-strip" class="sk-strip-row"></div>
+        </div>
+
+        <div class="sk-toolbar">
+          <h3 id="sk-feed-heading" class="sk-serif" style="margin:0;font-size:26px;font-weight:600;">Top reviews from India</h3>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+              <input id="sk-photos-only" type="checkbox" />
+              <span>With photos only</span>
+            </label>
+            <select id="sk-sort" class="sk-select" style="width:auto;padding:7px 14px;border-radius:999px;font-size:13px;">
+              <option value="top">Top reviews</option>
+              <option value="recent">Most recent</option>
+              <option value="highest">Highest rated</option>
+              <option value="lowest">Lowest rated</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="sk-feed" class="sk-feed"></div>
+      </div>
+    </div>
+  </section>
+
   <section id="custom-order" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
     <div class="bg-white rounded-3xl border border-sand shadow-sm overflow-hidden">
       <div class="grid grid-cols-1 lg:grid-cols-12">
@@ -495,6 +888,7 @@
       <div class="flex flex-wrap items-center justify-center gap-5 text-xs sm:text-sm">
         <a href="#collection" class="hover:text-gold transition-colors">Collection</a>
         <a href="#craft" class="hover:text-gold transition-colors">Our Craft</a>
+        <a href="#reviews" class="hover:text-gold transition-colors">Reviews</a>
         <a href="#custom-order" class="hover:text-gold transition-colors">Custom Orders</a>
         <a href="https://wa.me/919082954091?text=Namaste%20Saanjkala%20(%E0%A4%B8%E0%A4%BE%E0%A4%82%E0%A4%9C%E0%A4%95%E0%A4%B2%E0%A4%BE)!%20I%20would%20like%20to%20inquire%20about%20your%20handmade%20crochet%20products." target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#25D366]/20 text-[#7CF0A8] hover:bg-[#25D366] hover:text-white border border-[#25D366]/40 transition-colors font-medium">
           <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
@@ -1916,5 +2310,419 @@
     renderAll();
     loadFromServer();
   </script>
+
+  <!-- Customer Reviews Modals & Script -->
+  <div id="sk-review-modal" class="sk-modal sk-hidden" role="dialog" aria-modal="true">
+    <div class="sk-modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid #F2EAE0;">
+        <h3 class="sk-serif" style="margin:0;font-size:26px;font-weight:600;">Create Review</h3>
+        <button id="sk-close-modal" type="button" aria-label="Close" style="border:none;background:none;font-size:22px;cursor:pointer;color:#1B2838;">&times;</button>
+      </div>
+      <form id="sk-review-form" style="margin-top:16px;display:flex;flex-direction:column;gap:14px;" novalidate>
+        <div>
+          <label for="sk-prod-select" class="sk-label">Product *</label>
+          <select id="sk-prod-select" class="sk-select" required>
+            <option value="">Select the Saanjkala product…</option>
+          </select>
+        </div>
+        <div>
+          <span class="sk-label">Overall rating *</span>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div id="sk-star-picker" class="sk-stars"></div>
+            <span id="sk-rating-text" style="font-size:12px;color:#C85A32;font-weight:600;">Select stars</span>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="sk-label">Add a photo (up to 4)</span>
+            <span id="sk-photo-hint" class="sk-muted" style="margin:0;">0 / 4 selected</span>
+          </div>
+          <div id="sk-dropzone" class="sk-dropzone">
+            <input id="sk-photo-input" type="file" accept="image/*" multiple class="sk-hidden" />
+            <p style="margin:0;font-size:13px;font-weight:500;">Click or drag feedback photos here</p>
+            <p class="sk-muted">JPG, PNG, or WebP</p>
+          </div>
+          <div id="sk-previews" class="sk-previews sk-hidden"></div>
+        </div>
+        <div>
+          <label for="sk-title" class="sk-label">Add a headline *</label>
+          <input id="sk-title" type="text" maxlength="90" class="sk-input" placeholder="What's most important to know?" required />
+        </div>
+        <div>
+          <label for="sk-body" class="sk-label">Add a written review *</label>
+          <textarea id="sk-body" rows="3" maxlength="600" class="sk-textarea" placeholder="What did you like? How did you use or gift this piece?" required></textarea>
+        </div>
+        <div>
+          <label for="sk-name" class="sk-label">Your public name *</label>
+          <input id="sk-name" type="text" maxlength="60" class="sk-input" placeholder="e.g., Sneha Deshmukh" required />
+        </div>
+        <p id="sk-error" class="sk-hidden" style="margin:0;font-size:12px;color:#B91C1C;background:#FEF2F2;border:1px solid #FECACA;padding:8px 12px;border-radius:8px;"></p>
+        <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:4px;">
+          <button id="sk-cancel-modal" type="button" class="sk-btn-secondary">Cancel</button>
+          <button type="submit" class="sk-btn-primary" style="width:auto;padding:10px 24px;">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="sk-lightbox" class="sk-modal sk-hidden" role="dialog" aria-modal="true">
+    <div class="sk-lightbox-box">
+      <div class="sk-lightbox-media">
+        <img id="sk-lb-img" src="" alt="Customer photo" />
+      </div>
+      <div style="padding:22px;overflow-y:auto;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <span id="sk-lb-product" class="sk-eyebrow" style="margin:0;"></span>
+          <button id="sk-lb-close" type="button" aria-label="Close" style="border:none;background:none;font-size:22px;cursor:pointer;color:#1B2838;line-height:1;">&times;</button>
+        </div>
+        <div id="sk-lb-stars" class="sk-stars" style="margin-top:10px;"></div>
+        <h4 id="sk-lb-title" style="margin:8px 0 4px;font-size:16px;font-weight:700;"></h4>
+        <p id="sk-lb-meta" class="sk-muted" style="margin:0;"></p>
+        <p id="sk-lb-body" style="margin:12px 0 0;font-size:14px;line-height:1.55;white-space:pre-line;"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="sk-toast" class="sk-toast sk-hidden"></div>
+
+  <script>
+  (function () {
+    const STORAGE_KEY = 'saanjkala_amazon_reviews_v1';
+    const MAX_PHOTOS = 4;
+    const PRODUCTS = [
+      { id: 'damru-ghungroo-hanging', name: 'Crochet Damru Ghungroo Hanging', category: 'Devotional & Festive', price: 349 },
+      { id: 'pink-lotus-ganesha-aasan', name: 'Pink Lotus Ganesha Aasan', category: 'Devotional & Festive', price: 499 },
+      { id: 'laddu-gopal-poshak', name: 'Laddu Gopal Poshak & Pagdi Set', category: 'Devotional & Festive', price: 549 },
+      { id: 'rudraksha-tripundra-keychain', name: 'Rudraksha Tripundra Keychain', category: 'Devotional & Festive', price: 249 },
+      { id: 'pink-rosebud-mandir-asan', name: 'Pink Rosebud Mandir Asan', category: 'Devotional & Festive', price: 259 },
+      { id: 'marigold-edge-mandir-asan', name: 'Marigold Edge Mandir Asan', category: 'Devotional & Festive', price: 249 },
+      { id: 'everlasting-mogra-gajra', name: 'Everlasting Mogra Gajra', category: 'Hair & Gajras', price: 279 },
+      { id: 'deep-maroon-bridal-gajra', name: 'Deep Maroon Bridal Gajra', category: 'Hair & Gajras', price: 319 },
+      { id: 'red-emerald-floral-scrunchie', name: 'Red & Emerald Floral Gajra Scrunchie', category: 'Hair & Gajras', price: 229 },
+      { id: 'black-cream-ruffled-scrunchie', name: 'Black & Cream Ruffled Scrunchie', category: 'Hair & Gajras', price: 169 },
+      { id: 'crimson-ivory-ruffled-scrunchie', name: 'Crimson & Ivory Ruffled Scrunchie', category: 'Hair & Gajras', price: 169 },
+      { id: 'magenta-bloom-ruffled-scrunchie', name: 'Magenta Bloom Ruffled Scrunchie', category: 'Hair & Gajras', price: 179 },
+      { id: 'red-rose-crochet-potli', name: 'Red Rose Crochet Potli Pouch', category: 'Bags & Potlis', price: 699 },
+      { id: 'sunflower-hanging-charm', name: 'Sunflower Hanging Charm', category: 'Keychains & Charms', price: 199 },
+      { id: 'ruby-cherry-bag-charm', name: 'Ruby Cherry Bag Charm', category: 'Keychains & Charms', price: 199 },
+      { id: 'pink-lotus-hanging-charm', name: 'Pink Lotus Hanging Charm', category: 'Keychains & Charms', price: 219 },
+      { id: 'peach-blossom-hanging-charm', name: 'Peach Blossom Hanging Charm', category: 'Keychains & Charms', price: 219 },
+      { id: 'white-tulip-handbag-charm', name: 'White Tulip Handbag Charm', category: 'Keychains & Charms', price: 229 },
+      { id: 'pink-rosebud-coffee-coaster', name: 'Pink Rosebud Coffee Coaster', category: 'Home Decor & Coasters', price: 189 },
+      { id: 'blush-pink-baby-dungaree', name: 'Blush Pink Baby Dungaree', category: 'Babywear', price: 799 },
+      { id: 'cozy-baby-beanie-mittens', name: 'Cozy Baby Beanie & Mittens Set', category: 'Babywear', price: 599 }
+    ];
+    const LABELS = { 1: '1 star · Poor', 2: '2 stars · Fair', 3: '3 stars · Good', 4: '4 stars · Very good', 5: '5 stars · Loved it' };
+
+    const state = { reviews: [], scope: 'all', starFilter: null, photosOnly: false, sort: 'top', rating: 0, hover: 0, photos: [] };
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const starSvg = (on, sz = 18) =>
+      `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" class="${on ? 'sk-star-on' : 'sk-star-off'}"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.5a.56.56 0 0 1 1.04 0l2.13 5.11a.56.56 0 0 0 .47.35l5.52.44c.5.04.7.66.32.99l-4.2 3.6a.56.56 0 0 0-.18.56l1.28 5.38a.56.56 0 0 1-.84.61l-4.73-2.88a.56.56 0 0 0-.58 0l-4.73 2.88a.56.56 0 0 1-.84-.61l1.29-5.38a.56.56 0 0 0-.18-.56l-4.21-3.6a.56.56 0 0 1 .32-.99l5.52-.44a.56.56 0 0 0 .48-.35L11.48 3.5Z"/></svg>`;
+
+    let tTimer;
+    function toast(msg) {
+      $('sk-toast').textContent = msg;
+      $('sk-toast').classList.remove('sk-hidden');
+      clearTimeout(tTimer);
+      tTimer = setTimeout(() => $('sk-toast').classList.add('sk-hidden'), 2600);
+    }
+
+    function loadReviews() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+    }
+    function saveReviews(list) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch { toast('Browser storage full.'); }
+    }
+
+    function populateSelects() {
+      const cats = [...new Set(PRODUCTS.map((p) => p.category))];
+      cats.forEach((cat) => {
+        const g1 = document.createElement('optgroup'); g1.label = cat;
+        const g2 = document.createElement('optgroup'); g2.label = cat;
+        PRODUCTS.filter((p) => p.category === cat).forEach((p) => {
+          g1.appendChild(new Option(`${p.name} (₹${p.price})`, p.id));
+          g2.appendChild(new Option(p.name, p.id));
+        });
+        $('sk-prod-select').appendChild(g1);
+        $('sk-scope-product').appendChild(g2);
+      });
+    }
+
+    const scoped = () => state.scope === 'all' ? state.reviews : state.reviews.filter((r) => r.productId === state.scope);
+    const byId = (id) => PRODUCTS.find((p) => p.id === id);
+    const fmtDate = (ts) => new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    function renderPicker() {
+      const active = state.hover || state.rating;
+      const el = $('sk-star-picker');
+      el.innerHTML = '';
+      for (let i = 1; i <= 5; i++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sk-star-pick-btn';
+        b.innerHTML = starSvg(i <= active, 26);
+        b.onmouseenter = () => { state.hover = i; renderPicker(); };
+        b.onmouseleave = () => { state.hover = 0; renderPicker(); };
+        b.onclick = () => { state.rating = i; renderPicker(); };
+        el.appendChild(b);
+      }
+      $('sk-rating-text').textContent = active ? LABELS[active] : 'Select stars';
+    }
+
+    function compress(file) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onerror = rej;
+        r.onload = () => {
+          const img = new Image();
+          img.onerror = rej;
+          img.onload = () => {
+            const max = 900;
+            let w = img.width, h = img.height;
+            if (w > max || h > max) {
+              if (w >= h) { h = Math.round(h * max / w); w = max; }
+              else { w = Math.round(w * max / h); h = max; }
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            res(c.toDataURL('image/jpeg', 0.8));
+          };
+          img.src = r.result;
+        };
+        r.readAsDataURL(file);
+      });
+    }
+
+    async function addFiles(fileList) {
+      const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
+      const left = MAX_PHOTOS - state.photos.length;
+      if (left <= 0) return toast(`Maximum ${MAX_PHOTOS} photos allowed.`);
+      for (const f of files.slice(0, left)) {
+        try {
+          state.photos.push({ id: `${Date.now()}_${Math.random()}`, url: await compress(f) });
+        } catch {}
+      }
+      renderPreviews();
+    }
+
+    function renderPreviews() {
+      $('sk-photo-hint').textContent = `${state.photos.length} / ${MAX_PHOTOS} selected`;
+      const box = $('sk-previews');
+      if (!state.photos.length) { box.classList.add('sk-hidden'); box.innerHTML = ''; return; }
+      box.classList.remove('sk-hidden');
+      box.innerHTML = state.photos.map((p) =>
+        `<div class="sk-prev-item"><img src="${p.url}" alt="Preview"/><button type="button" class="sk-prev-rm" data-rm="${p.id}">&times;</button></div>`
+      ).join('');
+    }
+
+    function renderAll() {
+      const list = scoped();
+      const total = list.length;
+      const avg = total ? list.reduce((s, r) => s + r.rating, 0) / total : 0;
+
+      $('sk-avg-label').textContent = `${avg.toFixed(1)} out of 5`;
+      $('sk-total-count').textContent = total === 1 ? '1 customer rating' : `${total} customer ratings`;
+      $('sk-avg-stars').innerHTML = [1,2,3,4,5].map((i) => starSvg(i <= Math.round(avg) && total > 0, 20)).join('');
+
+      $('sk-rating-bars').innerHTML = [5,4,3,2,1].map((star) => {
+        const cnt = list.filter((r) => r.rating === star).length;
+        const pct = total ? Math.round((cnt / total) * 100) : 0;
+        return `<button type="button" class="sk-bar-btn ${state.starFilter === star ? 'active' : ''}" data-star="${star}">
+          <span class="sk-bar-lbl">${star} star</span>
+          <span class="sk-bar-track"><span class="sk-bar-fill" style="display:block;width:${pct}%"></span></span>
+          <span class="sk-bar-pct">${pct}%</span>
+        </button>`;
+      }).join('');
+
+      if (state.starFilter) {
+        $('sk-star-pill').classList.remove('sk-hidden');
+        $('sk-star-pill-text').textContent = `Showing ${state.starFilter}-star reviews`;
+      } else {
+        $('sk-star-pill').classList.add('sk-hidden');
+      }
+
+      const allImgs = [];
+      list.forEach((r) => (r.photos || []).forEach((src, i) => allImgs.push({ id: r.id, i, src })));
+      if (allImgs.length) {
+        $('sk-img-box').classList.remove('sk-hidden');
+        $('sk-img-count').textContent = allImgs.length === 1 ? '1 photo' : `${allImgs.length} photos`;
+        $('sk-img-strip').innerHTML = allImgs.map((x) =>
+          `<button type="button" class="sk-thumb-btn" data-lb="${x.id}" data-idx="${x.i}"><img src="${x.src}" alt="Customer photo"/></button>`
+        ).join('');
+      } else {
+        $('sk-img-box').classList.add('sk-hidden');
+      }
+
+      let filtered = [...list];
+      if (state.starFilter) filtered = filtered.filter((r) => r.rating === state.starFilter);
+      if (state.photosOnly) filtered = filtered.filter((r) => r.photos && r.photos.length);
+      if (state.sort === 'recent') filtered.sort((a,b) => b.createdAt - a.createdAt);
+      else if (state.sort === 'highest') filtered.sort((a,b) => b.rating - a.rating || b.createdAt - a.createdAt);
+      else if (state.sort === 'lowest') filtered.sort((a,b) => a.rating - b.rating || b.createdAt - a.createdAt);
+      else filtered.sort((a,b) => (b.helpful||0) - (a.helpful||0) || b.createdAt - a.createdAt);
+
+      const pObj = state.scope === 'all' ? null : byId(state.scope);
+      $('sk-feed-heading').textContent = pObj ? `Top reviews for ${pObj.name}` : 'Top reviews from India';
+
+      if (!total) {
+        $('sk-feed').innerHTML = `<div class="sk-card" style="text-align:center;border-style:dashed;padding:34px 20px;">
+          <p class="sk-serif" style="margin:0;font-size:24px;font-weight:600;">No customer reviews yet</p>
+          <p class="sk-muted" style="font-size:13px;margin-top:6px;">Be the first to rate and share photos of your Saanjkala piece.</p>
+          <button type="button" data-empty-open="1" class="sk-btn-primary" style="width:auto;margin-top:16px;background:#1B2838;">Write the first review</button>
+        </div>`;
+        return;
+      }
+      if (!filtered.length) {
+        $('sk-feed').innerHTML = `<div class="sk-card" style="text-align:center;padding:28px;">No reviews match this filter.</div>`;
+        return;
+      }
+
+      $('sk-feed').innerHTML = filtered.map((r) => {
+        const p = byId(r.productId);
+        const pLabel = p ? `${p.name} (₹${p.price})` : r.productName;
+        const imgs = (r.photos || []).length
+          ? `<div class="sk-review-photos">${r.photos.map((src, i) => `<button type="button" class="sk-thumb-btn" data-lb="${r.id}" data-idx="${i}"><img src="${src}" alt="Customer photo"/></button>`).join('')}</div>`
+          : '';
+        return `<article class="sk-card">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="sk-avatar">${esc((r.name||'C').charAt(0).toUpperCase())}</span>
+            <span style="font-size:14px;font-weight:500;">${esc(r.name)}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <span class="sk-stars">${[1,2,3,4,5].map((i) => starSvg(i <= r.rating, 16)).join('')}</span>
+            <strong style="font-size:14px;">${esc(r.title)}</strong>
+          </div>
+          <p class="sk-muted">Reviewed in India on ${fmtDate(r.createdAt)} · <strong style="color:#1B2838;">Item: ${esc(pLabel)}</strong></p>
+          <p style="margin:10px 0 0;font-size:14px;line-height:1.55;white-space:pre-line;">${esc(r.body)}</p>
+          ${imgs}
+          <div class="sk-helpful-bar">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button type="button" class="sk-helpful-btn ${r.voted ? 'voted' : ''}" data-help="${r.id}">${r.voted ? 'Helpful ✓' : 'Helpful'}</button>
+              ${r.helpful ? `<span class="sk-muted" style="margin:0;">${r.helpful} found this helpful</span>` : ''}
+            </div>
+            <button type="button" class="sk-del-btn" data-del="${r.id}">Delete</button>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    function openLightbox(revId, idx) {
+      const r = state.reviews.find((x) => x.id === revId);
+      if (!r || !r.photos || !r.photos[idx]) return;
+      const p = byId(r.productId);
+      $('sk-lb-img').src = r.photos[idx];
+      $('sk-lb-product').textContent = p ? `${p.name} · ₹${p.price}` : r.productName;
+      $('sk-lb-stars').innerHTML = [1,2,3,4,5].map((i) => starSvg(i <= r.rating, 16)).join('');
+      $('sk-lb-title').textContent = r.title;
+      $('sk-lb-meta').textContent = `By ${r.name} on ${fmtDate(r.createdAt)}`;
+      $('sk-lb-body').textContent = r.body;
+      $('sk-lightbox').classList.remove('sk-hidden');
+    }
+
+    const openModal = () => {
+      if (state.scope !== 'all') $('sk-prod-select').value = state.scope;
+      $('sk-error').classList.add('sk-hidden');
+      $('sk-review-modal').classList.remove('sk-hidden');
+    };
+    const closeModal = () => $('sk-review-modal').classList.add('sk-hidden');
+
+    $('sk-open-modal').onclick = openModal;
+    $('sk-close-modal').onclick = closeModal;
+    $('sk-cancel-modal').onclick = closeModal;
+    $('sk-review-modal').onclick = (e) => { if (e.target === $('sk-review-modal')) closeModal(); };
+    $('sk-lb-close').onclick = () => $('sk-lightbox').classList.add('sk-hidden');
+    $('sk-lightbox').onclick = (e) => { if (e.target === $('sk-lightbox')) $('sk-lightbox').classList.add('sk-hidden'); };
+
+    $('sk-scope-product').onchange = (e) => { state.scope = e.target.value; state.starFilter = null; renderAll(); };
+    $('sk-photos-only').onchange = (e) => { state.photosOnly = e.target.checked; renderAll(); };
+    $('sk-sort').onchange = (e) => { state.sort = e.target.value; renderAll(); };
+    $('sk-clear-star').onclick = () => { state.starFilter = null; renderAll(); };
+
+    $('sk-rating-bars').onclick = (e) => {
+      const b = e.target.closest('[data-star]');
+      if (!b) return;
+      const s = Number(b.dataset.star);
+      state.starFilter = state.starFilter === s ? null : s;
+      renderAll();
+    };
+
+    $('sk-dropzone').onclick = () => $('sk-photo-input').click();
+    $('sk-photo-input').onchange = (e) => { addFiles(e.target.files); e.target.value = ''; };
+    $('sk-dropzone').ondragover = (e) => { e.preventDefault(); $('sk-dropzone').classList.add('active'); };
+    $('sk-dropzone').ondragleave = () => $('sk-dropzone').classList.remove('active');
+    $('sk-dropzone').ondrop = (e) => { e.preventDefault(); $('sk-dropzone').classList.remove('active'); addFiles(e.dataTransfer.files); };
+
+    $('sk-previews').onclick = (e) => {
+      const b = e.target.closest('[data-rm]');
+      if (!b) return;
+      state.photos = state.photos.filter((p) => p.id !== b.dataset.rm);
+      renderPreviews();
+    };
+
+    $('sk-review-form').onsubmit = (e) => {
+      e.preventDefault();
+      const err = $('sk-error'); err.classList.add('sk-hidden');
+      const pid = $('sk-prod-select').value;
+      const title = $('sk-title').value.trim();
+      const body = $('sk-body').value.trim();
+      const name = $('sk-name').value.trim();
+      if (!pid || state.rating < 1 || !title || !body || !name) {
+        err.textContent = 'Please select a product, star rating, headline, review text, and your name.';
+        err.classList.remove('sk-hidden');
+        return;
+      }
+      const p = byId(pid);
+      state.reviews.unshift({
+        id: `rev_${Date.now()}`,
+        productId: pid,
+        productName: p ? p.name : '',
+        rating: state.rating,
+        title, body, name,
+        photos: state.photos.map((x) => x.url),
+        helpful: 0, voted: false,
+        createdAt: Date.now()
+      });
+      saveReviews(state.reviews);
+      $('sk-review-form').reset();
+      state.rating = 0; state.hover = 0; state.photos = [];
+      renderPicker(); renderPreviews(); closeModal(); renderAll();
+      toast('Review submitted — thank you!');
+    };
+
+    $('sk-img-strip').onclick = (e) => {
+      const b = e.target.closest('[data-lb]');
+      if (b) openLightbox(b.dataset.lb, Number(b.dataset.idx));
+    };
+
+    $('sk-feed').onclick = (e) => {
+      if (e.target.closest('[data-empty-open]')) return openModal();
+      const lb = e.target.closest('[data-lb]');
+      if (lb) return openLightbox(lb.dataset.lb, Number(lb.dataset.idx));
+      const help = e.target.closest('[data-help]');
+      if (help) {
+        const r = state.reviews.find((x) => x.id === help.dataset.help);
+        if (r) { r.voted = !r.voted; r.helpful = Math.max(0, (r.helpful||0) + (r.voted ? 1 : -1)); saveReviews(state.reviews); renderAll(); }
+        return;
+      }
+      const del = e.target.closest('[data-del]');
+      if (del) {
+        state.reviews = state.reviews.filter((x) => x.id !== del.dataset.del);
+        saveReviews(state.reviews); renderAll(); toast('Review deleted.');
+      }
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeModal(); $('sk-lightbox').classList.add('sk-hidden'); }
+    });
+
+    populateSelects();
+    state.reviews = loadReviews();
+    renderPicker();
+    renderAll();
+  })();
+  </script>
+
 </body>
 </html>
