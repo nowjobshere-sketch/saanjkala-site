@@ -1,0 +1,15 @@
+{
+  "name": "saanjkala-storefront",
+  "version": "1.0.0",
+  "description": "Self-hosted Saanjkala (सांजकला) crochet storefront with direct live catalog auto-updates (no Firebase required).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
