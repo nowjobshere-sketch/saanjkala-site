@@ -628,10 +628,36 @@
       width: 100%;
       max-width: 520px;
       max-height: 90vh;
-      overflow-y: auto;
-      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       color: #1B2838;
       font-family: 'Inter', system-ui, sans-serif;
+    }
+    .sk-modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 22px;
+      border-bottom: 1px solid #F2EAE0;
+      flex-shrink: 0;
+    }
+    .sk-modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sk-modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 14px 22px;
+      border-top: 1px solid #F2EAE0;
+      background: #FFFFFF;
+      flex-shrink: 0;
     }
     .sk-dropzone {
       border: 2px dashed #E4D8C8;
@@ -2313,12 +2339,12 @@
 
   <!-- Customer Reviews Modals & Script -->
   <div id="sk-review-modal" class="sk-modal sk-hidden" role="dialog" aria-modal="true">
-    <div class="sk-modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid #F2EAE0;">
+    <form id="sk-review-form" class="sk-modal-box" novalidate>
+      <div class="sk-modal-head">
         <h3 class="sk-serif" style="margin:0;font-size:26px;font-weight:600;">Create Review</h3>
         <button id="sk-close-modal" type="button" aria-label="Close" style="border:none;background:none;font-size:22px;cursor:pointer;color:#1B2838;">&times;</button>
       </div>
-      <form id="sk-review-form" style="margin-top:16px;display:flex;flex-direction:column;gap:14px;" novalidate>
+      <div class="sk-modal-body">
         <div>
           <label for="sk-prod-select" class="sk-label">Product *</label>
           <select id="sk-prod-select" class="sk-select" required>
@@ -2357,12 +2383,12 @@
           <input id="sk-name" type="text" maxlength="60" class="sk-input" placeholder="e.g., Sneha Deshmukh" required />
         </div>
         <p id="sk-error" class="sk-hidden" style="margin:0;font-size:12px;color:#B91C1C;background:#FEF2F2;border:1px solid #FECACA;padding:8px 12px;border-radius:8px;"></p>
-        <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:4px;">
-          <button id="sk-cancel-modal" type="button" class="sk-btn-secondary">Cancel</button>
-          <button type="submit" class="sk-btn-primary" style="width:auto;padding:10px 24px;">Submit</button>
-        </div>
-      </form>
-    </div>
+      </div>
+      <div class="sk-modal-foot">
+        <button id="sk-cancel-modal" type="button" class="sk-btn-secondary">Cancel</button>
+        <button id="sk-submit-btn" type="button" class="sk-btn-primary" style="width:auto;padding:10px 24px;">Submit Review</button>
+      </div>
+    </form>
   </div>
 
   <div id="sk-lightbox" class="sk-modal sk-hidden" role="dialog" aria-modal="true">
@@ -2661,8 +2687,8 @@
       renderPreviews();
     };
 
-    $('sk-review-form').onsubmit = (e) => {
-      e.preventDefault();
+    function handleReviewSubmit(e) {
+      if (e) e.preventDefault();
       const err = $('sk-error'); err.classList.add('sk-hidden');
       const pid = $('sk-prod-select').value;
       const title = $('sk-title').value.trim();
@@ -2671,6 +2697,7 @@
       if (!pid || state.rating < 1 || !title || !body || !name) {
         err.textContent = 'Please select a product, star rating, headline, review text, and your name.';
         err.classList.remove('sk-hidden');
+        err.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         return;
       }
       const p = byId(pid);
@@ -2689,7 +2716,9 @@
       state.rating = 0; state.hover = 0; state.photos = [];
       renderPicker(); renderPreviews(); closeModal(); renderAll();
       toast('Review submitted — thank you!');
-    };
+    }
+    $('sk-submit-btn').addEventListener('click', handleReviewSubmit);
+    $('sk-review-form').addEventListener('submit', handleReviewSubmit);
 
     $('sk-img-strip').onclick = (e) => {
       const b = e.target.closest('[data-lb]');
