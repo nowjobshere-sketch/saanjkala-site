@@ -2453,11 +2453,58 @@
       tTimer = setTimeout(() => $('sk-toast').classList.add('sk-hidden'), 2600);
     }
 
-    function loadReviews() {
+    function canUseReviewsApi() {
+      return typeof location !== 'undefined' && (location.protocol === 'http:' || location.protocol === 'https:');
+    }
+    function loadReviewsLocal() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
     }
-    function saveReviews(list) {
+    function saveReviewsLocal(list) {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch { toast('Browser storage full.'); }
+    }
+    async function loadReviewsFromServer() {
+      if (!canUseReviewsApi()) return;
+      try {
+        const res = await fetch('/api/reviews', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          state.reviews = data;
+          saveReviewsLocal(state.reviews);
+          renderAll();
+        } else if (data && Array.isArray(data.reviews)) {
+          state.reviews = data.reviews;
+          saveReviewsLocal(state.reviews);
+          renderAll();
+        }
+      } catch (e) {}
+    }
+    async function postReviewToServer(review) {
+      if (!canUseReviewsApi()) return false;
+      try {
+        const res = await fetch('/api/reviews', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(review)
+        });
+        return res.ok;
+      } catch (e) { return false; }
+    }
+    async function syncHelpfulToServer(id, delta) {
+      if (!canUseReviewsApi()) return;
+      try {
+        await fetch(`/api/reviews/${encodeURIComponent(id)}/helpful`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ delta })
+        });
+      } catch (e) {}
+    }
+    async function deleteReviewOnServer(id) {
+      if (!canUseReviewsApi()) return;
+      try {
+        await fetch(`/api/reviews/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      } catch (e) {}
     }
 
     function populateSelects() {
@@ -2722,8 +2769,8 @@
         return;
       }
       const p = byId(pid);
-      state.reviews.unshift({
-        id: `rev_${Date.now()}`,
+      const newReview = {
+        id: `rev_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         productId: pid,
         productName: p ? p.name : '',
         rating: state.rating,
@@ -2731,12 +2778,15 @@
         photos: state.photos.map((x) => x.url),
         helpful: 0, voted: false,
         createdAt: Date.now()
-      });
-      saveReviews(state.reviews);
+      };
+      state.reviews.unshift(newReview);
+      saveReviewsLocal(state.reviews);
       $('sk-review-form').reset();
       state.rating = 0; state.hover = 0; state.photos = [];
       renderPicker(); renderPreviews(); closeModal(); renderAll();
-      toast('Review submitted — thank you!');
+      postReviewToServer(newReview).then((synced) => {
+        toast(synced ? 'Review published live for all customers!' : 'Review submitted — thank you!');
+      });
     }
     $('sk-submit-btn').addEventListener('click', handleReviewSubmit);
     $('sk-review-form').addEventListener('submit', handleReviewSubmit);
@@ -2753,13 +2803,24 @@
       const help = e.target.closest('[data-help]');
       if (help) {
         const r = state.reviews.find((x) => x.id === help.dataset.help);
-        if (r) { r.voted = !r.voted; r.helpful = Math.max(0, (r.helpful||0) + (r.voted ? 1 : -1)); saveReviews(state.reviews); renderAll(); }
+        if (r) {
+          r.voted = !r.voted;
+          const delta = r.voted ? 1 : -1;
+          r.helpful = Math.max(0, (r.helpful||0) + delta);
+          saveReviewsLocal(state.reviews);
+          syncHelpfulToServer(r.id, delta);
+          renderAll();
+        }
         return;
       }
       const del = e.target.closest('[data-del]');
       if (del) {
-        state.reviews = state.reviews.filter((x) => x.id !== del.dataset.del);
-        saveReviews(state.reviews); renderAll(); toast('Review deleted.');
+        const delId = del.dataset.del;
+        state.reviews = state.reviews.filter((x) => x.id !== delId);
+        saveReviewsLocal(state.reviews);
+        deleteReviewOnServer(delId);
+        renderAll();
+        toast('Review deleted.');
       }
     };
 
@@ -2769,9 +2830,10 @@
 
     populateSelects();
     initStarPicker();
-    state.reviews = loadReviews();
+    state.reviews = loadReviewsLocal();
     renderPicker();
     renderAll();
+    loadReviewsFromServer();
   })();
   </script>
 
