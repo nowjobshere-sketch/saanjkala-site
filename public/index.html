@@ -2513,7 +2513,7 @@
         const g1 = document.createElement('optgroup'); g1.label = cat;
         const g2 = document.createElement('optgroup'); g2.label = cat;
         PRODUCTS.filter((p) => p.category === cat).forEach((p) => {
-          g1.appendChild(new Option(`${p.name} (₹${p.price})`, p.id));
+          g1.appendChild(new Option(p.name, p.id));
           g2.appendChild(new Option(p.name, p.id));
         });
         $('sk-prod-select').appendChild(g1);
