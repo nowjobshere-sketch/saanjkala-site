@@ -2669,7 +2669,7 @@
 
       $('sk-feed').innerHTML = filtered.map((r) => {
         const p = byId(r.productId);
-        const pLabel = p ? `${p.name} (₹${p.price})` : r.productName;
+        const pLabel = p ? p.name : r.productName;
         const imgs = (r.photos || []).length
           ? `<div class="sk-review-photos">${r.photos.map((src, i) => `<button type="button" class="sk-thumb-btn" data-lb="${r.id}" data-idx="${i}"><img src="${src}" alt="Customer photo"/></button>`).join('')}</div>`
           : '';
@@ -2701,7 +2701,7 @@
       if (!r || !r.photos || !r.photos[idx]) return;
       const p = byId(r.productId);
       $('sk-lb-img').src = r.photos[idx];
-      $('sk-lb-product').textContent = p ? `${p.name} · ₹${p.price}` : r.productName;
+      $('sk-lb-product').textContent = p ? p.name : r.productName;
       $('sk-lb-stars').innerHTML = [1,2,3,4,5].map((i) => starSvg(i <= r.rating, 16)).join('');
       $('sk-lb-title').textContent = r.title;
       $('sk-lb-meta').textContent = `By ${r.name} on ${fmtDate(r.createdAt)}`;
